@@ -1,0 +1,24 @@
+ class driver;
+  virtual uart_interface vif;
+  uart_transaction tr;
+  mailbox mbxgd;
+  mailbox mbxds;
+   function new(virtual uart_interface vif,mailbox mbxgd,mailbox mbxds);
+    this.vif=vif;
+    this.mbxgd= mbxgd;
+    this.mbxds=mbxds;
+  endfunction
+  
+  task run();
+  forever begin
+    mbxgd.get(tr);           
+    vif.data_in <= tr.data;
+    vif.tx_start <= 1;
+    @(posedge vif.clk);
+    vif.tx_start <= 0;
+    wait(vif.tx_done);
+    mbxds.put(tr);           
+    @(posedge vif.clk);
+  end
+ endtask
+endclass

@@ -45,6 +45,8 @@ module uart_rx(
         end
         START: begin
           bit_cnt <= 0;
+          data_reg[0] <= rx_line;
+          bit_cnt <= 1;
         end
         DATA: begin
           data_reg <= {rx_line, data_reg[7:1]};
